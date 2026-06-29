@@ -1,0 +1,31 @@
+<templateSet group="FlowDoc">
+
+  <!-- 在方法上方输入 flow + Tab，生成完整 Javadoc 注解骨架 -->
+  <template name="flow"
+            value="/**&#10; * @flow.id $ID$&#10; * @flow.summary $SUMMARY$&#10; * @flow.actor $ACTORS$&#10; * @flow.step 1 $STEP1$&#10; */"
+            description="FlowDoc 完整注解骨架（id / summary / actor / step）"
+            toReformat="true"
+            toShortenFQNames="true">
+    <variable name="ID"      expression="" defaultValue="&quot;module.feature.v1&quot;" alwaysStopAt="true"/>
+    <variable name="SUMMARY" expression="" defaultValue="&quot;业务语义描述&quot;"          alwaysStopAt="true"/>
+    <variable name="ACTORS"  expression="" defaultValue="&quot;&quot;"                     alwaysStopAt="true"/>
+    <variable name="STEP1"   expression="" defaultValue="&quot;第一步&quot;"               alwaysStopAt="true"/>
+    <context>
+      <option name="JAVA_DECLARATION" value="true"/>
+    </context>
+  </template>
+
+  <!-- 在已有 Javadoc 内输入 flowid + Tab，插入最小注解行 -->
+  <template name="flowid"
+            value="@flow.id $ID$&#10; * @flow.summary $SUMMARY$"
+            description="FlowDoc 最小注解（id + summary）"
+            toReformat="false"
+            toShortenFQNames="false">
+    <variable name="ID"      expression="" defaultValue="&quot;module.feature.v1&quot;" alwaysStopAt="true"/>
+    <variable name="SUMMARY" expression="" defaultValue="&quot;业务语义描述&quot;"          alwaysStopAt="true"/>
+    <context>
+      <option name="JAVA_COMMENT" value="true"/>
+    </context>
+  </template>
+
+</templateSet>

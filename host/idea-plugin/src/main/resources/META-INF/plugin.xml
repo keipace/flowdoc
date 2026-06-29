@@ -1,0 +1,110 @@
+<idea-plugin>
+    <id>cn.flowdoc.idea-plugin</id>
+    <name>FlowDoc</name>
+    <version>0.1.0</version>
+    <vendor url="https://github.com/flowdoc">FlowDoc</vendor>
+
+    <description><![CDATA[
+        <p>FlowDoc — 代码流程文档化工具</p>
+        <ul>
+          <li>在方法 Javadoc 中使用 <code>@flow.*</code> 注解描述业务流程</li>
+          <li>悬停 Tooltip 展示注解详情（summary、steps、actors）</li>
+          <li>Gutter 图标一键打开 Mermaid 流程图预览</li>
+          <li>实时规约检查（RULE-01 ～ RULE-07），以 IDEA Inspection 形式内联展示</li>
+          <li>文件保存时自动增量更新注解索引</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+
+        <!-- 项目级服务：持有 FlowProject 缓存，统一管理 FlowService 生命周期 -->
+        <projectService
+            serviceImplementation="flowdoc.plugin.services.FlowProjectService"/>
+
+        <!-- 项目级服务：为代码图构建提供 @flow 注解映射 -->
+        <projectService
+            serviceImplementation="flowdoc.plugin.codeview.CodeGraphService"/>
+
+        <!-- 项目启动时构建首次索引 -->
+        <postStartupActivity
+            implementation="flowdoc.plugin.listeners.FlowDocStartupActivity"/>
+
+        <!-- 项目启动时注册全局文档变更监听：编辑器内容变化时（防抖）实时更新索引 -->
+        <postStartupActivity
+            implementation="flowdoc.plugin.listeners.FlowDocumentChangeListener"/>
+
+        <!-- 右侧 Tool Window：Mermaid 流程图预览面板 -->
+        <toolWindow
+            id="FlowDoc"
+            anchor="right"
+            secondary="false"
+            factoryClass="flowdoc.plugin.toolwindow.FlowToolWindowFactory"
+            icon="/icons/flowdoc.svg"/>
+
+        <!-- Java 方法的 Inspection：规约检查（RULE-01 ～ RULE-07） -->
+        <localInspection
+            language="JAVA"
+            shortName="FlowAnnotationInspection"
+            displayName="FlowDoc 规约检查"
+            groupName="FlowDoc"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="flowdoc.plugin.inspections.FlowAnnotationInspection"/>
+
+        <!-- Java 方法的 Hover 文档：展示 @flow 注解详情 -->
+        <lang.documentationProvider
+            language="JAVA"
+            implementationClass="flowdoc.plugin.documentation.FlowDocumentationProvider"
+            order="first"/>
+
+        <!-- Java 方法 Gutter 图标：有 @flow 注解的方法旁显示图标 -->
+        <codeInsight.lineMarkerProvider
+            language="JAVA"
+            implementationClass="flowdoc.plugin.gutter.FlowGutterIconProvider"/>
+
+        <!-- Java 方法体内 // @flow 区块折叠支持 -->
+        <lang.foldingBuilder
+            language="JAVA"
+            implementationClass="flowdoc.plugin.folding.FlowFoldingBuilder"/>
+
+        <!-- 应用级配置：LLM + 规则检查配置 -->
+        <applicationService
+            serviceImplementation="flowdoc.plugin.settings.FlowDocSettings"/>
+
+        <!-- Live Template 模板组：flow（完整骨架）、flowid（最小注解） -->
+        <defaultLiveTemplates file="/liveTemplates/FlowDoc.xml"/>
+
+        <!-- Settings → Tools → FlowDoc 配置页 -->
+        <applicationConfigurable
+            parentId="tools"
+            instance="flowdoc.plugin.settings.FlowDocSettingsConfigurable"
+            id="flowdoc.settings"
+            displayName="FlowDoc"/>
+
+    </extensions>
+
+    <actions>
+        <group id="FlowDocActions" text="FlowDoc" popup="true">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <action id="FlowDoc.DraftAnnotation"
+                    class="flowdoc.plugin.actions.FlowDraftAction"
+                    text="AI 起草注解"
+                    description="使用 AI 为当前方法生成 @flow 注解初稿"/>
+            <action id="FlowDoc.DriftDetection"
+                    class="flowdoc.plugin.actions.FlowDriftAction"
+                    text="检测注解漂移"
+                    description="使用 AI 检测当前方法的 @flow 注解是否与代码存在漂移"/>
+        </group>
+    </actions>
+
+    <!-- 文件变更监听：Java/Kotlin 文件保存/创建/删除时触发增量索引更新 -->
+    <projectListeners>
+        <listener
+            class="flowdoc.plugin.listeners.FlowFileChangeListener"
+            topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+</idea-plugin>

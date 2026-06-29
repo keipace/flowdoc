@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!--
+        控制台仅输出 WARN/ERROR 级别，避免 INFO 日志与 CLI 用户输出混杂。
+        文件日志统一由 FlowDocLog（core 模块）写入 ~/.flowdoc/flowdoc.log，
+        带大小滚动（5MB）和 7 天保留策略，无需在此重复配置文件 appender。
+    -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>

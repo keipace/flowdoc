@@ -1,0 +1,29 @@
+# Gradle 构建产物
+build/
+.gradle/
+
+# 本地配置（可能含 API Key 等敏感信息）
+local.properties
+*.local.properties
+
+# 编译产物
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# 日志
+*.log
